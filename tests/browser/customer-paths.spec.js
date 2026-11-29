@@ -234,3 +234,14 @@ test('fall guide links to a usable winter plan on mobile', async ({page}) => {
   await page.getByRole('link',{name:'free home emergency kit checklist',exact:true}).click();
   await expect(page).toHaveURL(/home-emergency-kit-checklist\.html$/);
 });
+
+test('the free maintenance log links to the matching Binder preview', async ({page}) => {
+  await page.setViewportSize({width:390,height:900});
+  await page.goto('/home-maintenance-log-printable.html#blank-log');
+  const preview=page.getByRole('link',{name:'preview the guided repair log before buying'});
+  await preview.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/packages\.html#repair-log-preview$/);
+  await expect(page.locator('#repair-log-preview')).toBeInViewport();
+  await checkHorizontalFit(page);
+});
