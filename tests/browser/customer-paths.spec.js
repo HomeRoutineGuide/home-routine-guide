@@ -245,3 +245,15 @@ test('the free maintenance log links to the matching Binder preview', async ({pa
   await expect(page.locator('#repair-log-preview')).toBeInViewport();
   await checkHorizontalFit(page);
 });
+
+test('the mobile after-closing section offers a public PDF handout', async ({page}) => {
+  await page.setViewportSize({width:390,height:900});
+  await page.goto('/resources.html#share');
+  const handout = page.getByRole('link',{name:'Download the free after-closing handout (PDF)'});
+  await expect(handout).toBeVisible();
+  await expect(handout).toHaveAttribute('href','downloads/after-closing-free-homeowner-resources.pdf');
+  const response = await page.request.get('/downloads/after-closing-free-homeowner-resources.pdf');
+  expect(response.ok()).toBeTruthy();
+  expect((await response.body()).subarray(0,5).toString()).toBe('%PDF-');
+  await checkHorizontalFit(page);
+});
