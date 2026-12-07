@@ -257,3 +257,20 @@ test('the mobile after-closing section offers a public PDF handout', async ({pag
   expect((await response.body()).subarray(0,5).toString()).toBe('%PDF-');
   await checkHorizontalFit(page);
 });
+
+test('inspection example leads to an editable mobile action plan', async ({page}) => {
+  await page.setViewportSize({width:390,height:900});
+  await page.goto('/home-inspection-report-action-plan.html#example-finding');
+  const link = page.getByRole('link',{name:'Open the free planner',exact:true});
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#planner$/);
+  await page.locator('#inspection-finding').fill('Fictional report recommends a qualified evaluation.');
+  await page.locator('#inspection-system').selectOption('Plumbing');
+  await page.locator('#inspection-category').selectOption('Professional follow-up');
+  await page.getByRole('button',{name:'Add finding to plan'}).click();
+  await expect(page.locator('#inspection-item-count')).toHaveText('1');
+  await page.reload();
+  await expect(page.locator('#inspection-plan-rows')).toContainText('Fictional report recommends a qualified evaluation.');
+  await checkHorizontalFit(page);
+});
