@@ -272,5 +272,13 @@ test('inspection example leads to an editable mobile action plan', async ({page}
   await expect(page.locator('#inspection-item-count')).toHaveText('1');
   await page.reload();
   await expect(page.locator('#inspection-plan-rows')).toContainText('Fictional report recommends a qualified evaluation.');
+  const tableRegion = page.locator('.inspection-table-wrap');
+  await tableRegion.focus();
+  await expect(tableRegion).toBeFocused();
+  expect(await tableRegion.evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('#inspection-plan-rows')).toBeVisible();
+  await expect(page.locator('#inspection-plan-form')).toBeHidden();
+  await page.emulateMedia({media:'screen'});
   await checkHorizontalFit(page);
 });
