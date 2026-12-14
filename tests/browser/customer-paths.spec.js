@@ -282,3 +282,24 @@ test('inspection example leads to an editable mobile action plan', async ({page}
   await page.emulateMedia({media:'screen'});
   await checkHorizontalFit(page);
 });
+
+test('a new homeowner can find, change, and reset the example budget on mobile', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/resources.html#tools');
+  await page.getByRole('link',{name:'See a monthly budget example →'}).click();
+  await expect(page).toHaveURL(/maintenance-budget\.html#worked-example$/);
+  await page.waitForLoadState('load');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('#worked-example')).toBeVisible();
+  await checkHorizontalFit(page);
+  await page.getByRole('link',{name:'Try your own numbers in the free calculator'}).click();
+  await expect(page.locator('#monthly-total')).toHaveText('$200');
+  await page.getByLabel('Months until the project').fill('12');
+  await expect(page.locator('#monthly-total')).toHaveText('$150');
+  await page.getByRole('button',{name:'Reset example'}).click();
+  await expect(page.locator('#monthly-total')).toHaveText('$200');
+  expect(await page.locator('#budget-form').evaluate(form => [...new FormData(form).keys()])).toEqual([]);
+  await page.getByRole('link',{name:'Preview the Binder’s budget worksheet — $9.99'}).click();
+  await expect(page).toHaveURL(/packages\.html#budget-preview$/);
+  await expect(page.locator('#budget-preview')).toHaveText('Maintenance budget snapshot');
+});
