@@ -16,10 +16,10 @@
   const reserveOutput = document.querySelector('#reserve-monthly');
 
   const defaults = {
-    routine: 1200,
-    project: 3000,
-    months: 24,
-    reserve: 1200
+    routine: 600,
+    project: 600,
+    months: 6,
+    reserve: 600
   };
 
   const asNonNegativeNumber = (value) => {
