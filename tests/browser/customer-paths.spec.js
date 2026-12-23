@@ -11,6 +11,13 @@ test.beforeEach(async ({ context }) => {
 });
 
 async function checkHorizontalFit(page) {
+  // A visible anchor can precede its stylesheets. Measure the rendered layout,
+  // including the first paint after a print/screen change, without retrying fit.
+  await page.waitForLoadState('load');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   const dimensions = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth,
     viewport: document.documentElement.clientWidth
@@ -220,6 +227,11 @@ for (const width of [1280,390]) {
     await expect(page).toHaveURL(/home-appliance-inventory-printable\.html#worksheet$/);
     await expect(page.locator('#worksheet')).toBeVisible();
     await checkHorizontalFit(page);
+    if (width === 390) {
+      const region = page.locator('.worksheet-table-wrap');
+      await expect(region).toHaveCSS('overflow-x', 'auto');
+      expect(await region.evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();
+    }
   });
 }
 
@@ -280,6 +292,8 @@ test('inspection example leads to an editable mobile action plan', async ({page}
   await expect(page.locator('#inspection-plan-rows')).toBeVisible();
   await expect(page.locator('#inspection-plan-form')).toBeHidden();
   await page.emulateMedia({media:'screen'});
+  await expect(page.locator('#inspection-plan-form')).toBeVisible();
+  await expect(tableRegion).toHaveCSS('overflow-x', 'auto');
   await checkHorizontalFit(page);
 });
 
